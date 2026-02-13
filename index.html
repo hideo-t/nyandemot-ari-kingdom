@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>にゃんでもアリ王国</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #f9ca24);
+            background-size: 400% 400%;
+            animation: gradientBG 3s ease infinite;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+        
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .container {
+            max-width: 390px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        .title {
+            text-align: center;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            margin-bottom: 30px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        
+        .title h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .title p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        
+        .game-area {
+            background: rgba(255,255,255,0.9);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cat {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            position: relative;
+            margin: 20px auto;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            animation: catFloat 3s ease-in-out infinite;
+        }
+        
+        .cat:hover {
+            transform: scale(1.2) rotate(15deg);
+        }
+        
+        .cat:active {
+            transform: scale(0.9) rotate(-10deg);
+        }
+        
+        @keyframes catFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+        
+        .cat::before {
+            content: '🐱';
+            font-size: 3rem;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: catBlink 4s ease-in-out infinite;
+        }
+        
+        @keyframes catBlink {
+            0%, 90%, 100% { opacity: 1; }
+            95% { opacity: 0.3; }
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .stat-box h3 {
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+            opacity: 0.9;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .abilities {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .ability-btn {
+            background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            padding: 15px 10px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .ability-btn:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s;
+        }
+        
+        .ability-btn:hover:before {
+            left: 100%;
+        }
+        
+        .ability-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .message {
+            background: rgba(255,255,255,0.9);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: bold;
+            color: #333;
+            border-left: 5px solid #ff6b6b;
+            animation: slideInUp 0.5s ease-out;
+        }
+        
+        @keyframes slideInUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .stage-info {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #2d3436;
+        }
+        
+        .stage-info h2 {
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+        
+        .destructible-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+        
+        .item {
+            background: rgba(255,255,255,0.8);
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .item:hover {
+            background: #ff6b6b;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .item.destroyed {
+            background: #a0a0a0;
+            color: #666;
+            text-decoration: line-through;
+            pointer-events: none;
+        }
+        
+        .chaos-meter {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            color: white;
+        }
+        
+        .chaos-meter h3 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        .progress-bar {
+            background: rgba(255,255,255,0.3);
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+            height: 100%;
+            width: 0%;
+            border-radius: 10px;
+            transition: width 1s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%);
+            animation: shimmer 2s ease-in-out infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .special-effects {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: radial-gradient(circle, #ff6b6b, #4ecdc4);
+            border-radius: 50%;
+            animation: particleFloat 3s ease-out forwards;
+        }
+        
+        @keyframes particleFloat {
+            0% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0) translateY(-200px);
+            }
+        }
+        
+        .easter-egg {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-size: 2rem;
+            cursor: pointer;
+            animation: rotate360 4s linear infinite;
+        }
+        
+        @keyframes rotate360 {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 50% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 300px;
+            text-align: center;
+            color: white;
+            transform: translateY(-50%);
+            animation: modalPop 0.3s ease-out;
+        }
+        
+        @keyframes modalPop {
+            0% {
+                transform: translateY(-50%) scale(0.5);
+                opacity: 0;
+            }
+            100% {
+                transform: translateY(-50%) scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .modal h2 {
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .modal p {
+            margin-bottom: 20px;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+        
+        .close-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .screen-rotation {
+            animation: rotateScreen 2s ease-in-out;
+        }
+        
+        @keyframes rotateScreen {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(90deg); }
+            50% { transform: rotate(180deg); }
+            75% { transform: rotate(270deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .glitch {
+            animation: glitchEffect 0.5s ease-in-out;
+        }
+        
+        @keyframes glitchEffect {
+            0%, 100% { transform: translate(0); filter: hue-rotate(0deg); }
+            20% { transform: translate(-2px, 2px); filter: hue-rotate(90deg); }
+            40% { transform: translate(-2px, -2px); filter: hue-rotate(180deg); }
+            60% { transform: translate(2px, 2px); filter: hue-rotate(270deg); }
+            80% { transform: translate(2px, -2px); filter: hue-rotate(360deg); }
+        }
+        
+        @media (max-width: 390px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .title h1 {
+                font-size: 2rem;
+            }
+            
+            .cat {
+                width: 70px;
+                height: 70px;
+            }
+            
+            .cat::before {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="title">
+            <h1>🐱 にゃんでもアリ王国</h1>
+            <p>世界を救うのは、だいたい猫。</p>
+        </div>
+        
+        <div class="game-area">
+            <div class="cat" id="cat" onclick="catAction()"></div>
+            
+            <div class="stats">
+                <div class="stat-box">
+                    <h3>破壊指数</h3>
+                    <div class="stat-value" id="destructionScore">0</div>
+                </div>
+                <div class="stat-box">
+                    <h3>迷惑偏差値</h3>
+                    <div class="stat-value" id="annoyanceLevel">50</div>
+                </div>
+                <div class="stat-box">
+                    <h3>可愛さ暴力値</h3>
+                    <div class="stat-value" id="cutenessViolence">∞</div>
+                </div>
+                <div class="stat-box">
+                    <h3>にゃん力</h3>
+                    <div class="stat-value" id="nyanPower">9001</div>
+                </div>
+            </div>
+            
+            <div class="abilities">
+                <button class="ability-btn" onclick="useAbility('giant')">突然巨大化</button>
+                <button class="ability-btn" onclick="useAbility('quantum')">量子ジャンプ</button>
+                <button class="ability-btn" onclick="useAbility('liquid')">液体化</button>
+                <button class="ability-btn" onclick="useAbility('box')">無限箱吸引</button>
+                <button class="ability-btn" onclick="useAbility('voice')">バグ鳴き声</button>
+                <button class="ability-btn" onclick="useAbility('glitch')">現実歪曲</button>
+            </div>
+            
+            <div class="chaos-meter">
+                <h3>🌪️ カオスメーター</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="chaosProgress"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="stage-info">
+            <h2 id="stageTitle">🏠 家庭ステージ</h2>
+            <p id="stageDescription">落とせるものは全て落とす！</p>
+            <div class="destructible-items" id="itemsContainer">
+                <div class="item" onclick="destroyItem(this)">🏺 花瓶</div>
+                <div class="item" onclick="destroyItem(this)">📺 テレビ</div>
+                <div class="item" onclick="destroyItem(this)">🥤 コップ</div>
+                <div class="item" onclick="destroyItem(this)">🪴 観葉植物</div>
+                <div class="item" onclick="destroyItem(this)">💻 ノートPC</div>
+                <div class="item" onclick="destroyItem(this)">🕯️ キャンドル</div>
+            </div>
+        </div>
+        
+        <div id="message" class="message" style="display: none;"></div>
+        
+        <div class="easter-egg" onclick="easterEgg()" title="何かが起こる？">🌟</div>
+    </div>
+    
+    <div class="special-effects" id="effectsLayer"></div>
+    
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle">にゃーん！</h2>
+            <p id="modalText">何かが起こりました...</p>
+            <button class="close-btn" onclick="closeModal()">にゃーん</button>
+        </div>
+    </div>
+    
+    <script>
+        // ゲーム状態管理
+        let gameState = {
+            destructionScore: 0,
+            annoyanceLevel: 50,
+            cutenessViolence: '∞',
+            nyanPower: 9001,
+            chaosLevel: 0,
+            currentStage: 0,
+            easterEggCount: 0,
+            lastAbilityTime: 0,
+            screenRotated: false,
+            glitchMode: false
+        };
+        
+        // ステージ定義
+        const stages = [
+            {
+                title: '🏠 家庭ステージ',
+                description: '落とせるものは全て落とす！',
+                items: ['🏺 花瓶', '📺 テレビ', '🥤 コップ', '🪴 観葉植物', '💻 ノートPC', '🕯️ キャンドル']
+            },
+            {
+                title: '🏢 オフィスステージ',
+                description: '会社を大混乱に陥れよう！',
+                items: ['🖨️ コピー機', '📋 書類', '☕ コーヒー', '🖥️ モニター', '📞 電話', '📁 ファイル']
+            },
+            {
+                title: '🏰 世界王の塔',
+                description: '最終決戦！世界王のマントを奪え！',
+                items: ['👑 王冠', '🗡️ 剣', '🏆 トロフィー', '🔮 水晶玉', '📜 巻物', '🎭 マント']
+            }
+        ];
+        
+        // メッセージ配列
+        const messages = [
+            '猫は何も悪くない（確信）',
+            '物理法則？何それ美味しいの？',
+            'にゃーん（翻訳：計画通り）',
+            '重力を無視する権利がある',
+            '今のは仕様です',
+            'バグではありません、特徴です',
+            '猫に常識は通用しない',
+            '世界王でさえ制御不能',
+            '破壊は芸術である',
+            'にゃんでもアリなのだ！'
+        ];
+        
+        // アビリティ効果
+        const abilities = {
+            giant: {
+                name: '突然巨大化',
+                effect: () => {
+                    const cat = document.getElementById('cat');
+                    cat.style.transform = 'scale(3)';
+                    cat.style.zIndex = '999';
+                    showMessage('画面を覆う巨大猫が出現！');
+                    setTimeout(() => {
+                        cat.style.transform = '';
+                        cat.style.zIndex = '';
+                    }, 3000);
+                    addChaos(20);
+                }
+            },
+            quantum: {
+                name: '量子ジャンプ',
+                effect: () => {
+                    const cat = document.getElementById('cat');
+                    cat.style.opacity = '0';
+                    setTimeout(() => {
+                        cat.style.left = Math.random() * 200 + 'px';
+                        cat.style.top = Math.random() * 200 + 'px';
+                        cat.style.opacity = '1';
+                        cat.style.position = 'relative';
+                    }, 500);
+                    showMessage('猫が壁の裏にワープした！');
+                    addChaos(15);
+                }
+            },
+            liquid: {
+                name: '液体化',
+                effect: () => {
+                    const cat = document.getElementById('cat');
+                    cat.style.borderRadius = '0%';
+                    cat.style.height = '20px';
+                    showMessage('猫が液体になった！');
+                    setTimeout(() => {
+                        cat.style.borderRadius = '50% 50% 50% 50% / 60% 60% 40% 40%';
+                        cat.style.height = '80px';
+                    }, 2000);
+                    addChaos(10);
+                }
+            },
+            box: {
+                name: '無限箱吸引',
+                effect: () => {
+                    showMessage('📦 どこからか箱が現れて猫を吸い込んだ！');
+                    createParticles('📦');
+                    addChaos(25);
+                }
+            },
+            voice: {
+                name: 'バグ鳴き声',
+                effect: () => {
+                    showMessage('n̸̰̈ȧ̴̱ẏ̷̰ạ̴̄n̶̰̈ ̵̰̾(̴̰̈́S̶̰̈́Ḛ̶̾が̴̰̾逆̶̰̈́再̶̰̾生̴̰̈)');
+                    document.body.classList.add('glitch');
+                    setTimeout(() => {
+                        document.body.classList.remove('glitch');
+                    }, 1000);
+                    addChaos(30);
+                }
+            },
+            glitch: {
+                name: '現実歪曲',
+                effect: () => {
+                    if (!gameState.screenRotated) {
+                        document.body.classList.add('screen-rotation');
+                        gameState.screenRotated = true;
+                        showMessage('現実が90度回転した！');
+                        setTimeout(() => {
+                            document.body.classList.remove('screen-rotation');
+                            gameState.screenRotated = false;
+                        }, 2000);
+                        addChaos(35);
+                    } else {
+                        showMessage('現実はすでに歪んでいる...');
+                    }
+                }
+            }
+        };
+        
+        // 初期化
+        function init() {
+            updateStats();
+            loadStage(0);
+            startRandomEvents();
+        }
+        
+        // 統計更新
+        function updateStats() {
+            document.getElementById('destructionScore').textContent = gameState.destructionScore;
+            document.getElementById('annoyanceLevel').textContent = gameState.annoyanceLevel;
+            document.getElementById('cutenessViolence').textContent = gameState.cutenessViolence;
+            document.getElementById('nyanPower').textContent = gameState.nyanPower;
+            
+            const chaosProgress = document.getElementById('chaosProgress');
+            chaosProgress.style.width = Math.min(gameState.chaosLevel, 100) + '%';
+        }
+        
+        // ステージロード
+        function loadStage(stageIndex) {
+            if (stageIndex >= stages.length) stageIndex = 0;
+            
+            const stage = stages[stageIndex];
+            document.getElementById('stageTitle').textContent = stage.title;
+            document.getElementById('stageDescription').textContent = stage.description;
+            
+            const container = document.getElementById('itemsContainer');
+            container.innerHTML = '';
+            
+            stage.items.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'item';
+                itemDiv.textContent = item;
+                itemDiv.onclick = () => destroyItem(itemDiv);
+                container.appendChild(itemDiv);
+            });
+            
+            gameState.currentStage = stageIndex;
+        }
+        
+        // 猫アクション
+        function catAction() {
+            const cat = document.getElementById('cat');
+            const randomAction = Math.floor(Math.random() * 5);
+            
+            switch(randomAction) {
+                case 0:
+                    cat.style.transform = 'scale(1.5) rotate(360deg)';
+                    showMessage('猫がくるくる回った！');
+                    break;
+                case 1:
+                    cat.style.animation = 'none';
+                    setTimeout(() => cat.style.animation = 'catFloat 3s ease-in-out infinite', 100);
+                    showMessage('猫が重力を無視した！');
+                    break;
+                case 2:
+                    createParticles('✨');
+                    showMessage('猫が輝いた！');
+                    break;
+                case 3:
+                    cat.style.filter = 'hue-rotate(' + Math.random() * 360 + 'deg)';
+                    showMessage('猫の色が変わった！');
+                    setTimeout(() => cat.style.filter = '', 2000);
+                    break;
+                case 4:
+                    showMessage('猫がカメラ目線でこちらを見ている...');
+                    break;
+            }
+            
+            setTimeout(() => {
+                cat.style.transform = '';
+            }, 1000);
+            
+            gameState.nyanPower += Math.floor(Math.random() * 100) + 1;
+            addChaos(5);
+            updateStats();
+        }
+        
+        // アビリティ使用
+        function useAbility(abilityKey) {
+            const now = Date.now();
+            if (now - gameState.lastAbilityTime < 1000) {
+                showMessage('猫はクールダウン中...にゃーん');
+                return;
+            }
+            
+            gameState.lastAbilityTime = now;
+            const ability = abilities[abilityKey];
+            if (ability) {
+                ability.effect();
+                gameState.annoyanceLevel += Math.floor(Math.random() * 20) + 5;
+                updateStats();
+            }
+        }
+        
+        // アイテム破壊
+        function destroyItem(itemElement) {
+            if (itemElement.classList.contains('destroyed')) return;
+            
+            itemElement.classList.add('destroyed');
+            gameState.destructionScore += Math.floor(Math.random() * 50) + 25;
+            
+            const messages = [
+                'バリーン！猫の仕業ではない（嘘）',
+                'ガシャーン！物理法則に従っただけ',
+                'ドタバタ！今のは事故です',
+                'メキメキ！猫に悪意はない',
+                'ズドーン！重力が悪い'
+            ];
+            
+            showMessage(messages[Math.floor(Math.random() * messages.length)]);
+            createParticles('💥');
+            addChaos(10);
+            updateStats();
+            
+            // 全アイテム破壊チェック
+            const allItems = document.querySelectorAll('.item');
+            const destroyedItems = document.querySelectorAll('.item.destroyed');
+            if (allItems.length === destroyedItems.length) {
+                setTimeout(() => {
+                    showModal('ステージクリア！', '完全破壊達成！次のステージへ...');
+                    setTimeout(() => {
+                        closeModal();
+                        loadStage(gameState.currentStage + 1);
+                    }, 2000);
+                }, 500);
+            }
+        }
+        
+        // カオス追加
+        function addChaos(amount) {
+            gameState.chaosLevel += amount;
+            if (gameState.chaosLevel >= 100) {
+                gameState.chaosLevel = 0;
+                showModal('カオス・オーバーフロー！', '猫の存在が現実を歪めています...');
+                setTimeout(() => {
+                    document.body.classList.add('glitch');
+                    setTimeout(() => {
+                        document.body.classList.remove('glitch');
+                        closeModal();
+                    }, 1000);
+                }, 1000);
+            }
+        }
+        
+        // メッセージ表示
+        function showMessage(text) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 3000);
+        }
+        
+        // パーティクル生成
+        function createParticles(emoji) {
+            const effectsLayer = document.getElementById('effectsLayer');
+            
+            for (let i = 0; i < 10; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.textContent = emoji;
+                particle.style.left = Math.random() * window.innerWidth + 'px';
+                particle.style.top = Math.random() * window.innerHeight + 'px';
+                particle.style.fontSize = (Math.random() * 20 + 20) + 'px';
+                
+                effectsLayer.appendChild(particle);
+                
+                setTimeout(() => {
+                    if (effectsLayer.contains(particle)) {
+                        effectsLayer.removeChild(particle);
+                    }
+                }, 3000);
+            }
+        }
+        
+        // イースターエッグ
+        function easterEgg() {
+            gameState.easterEggCount++;
+            
+            const easterMessages = [
+                'にゃんでもアリなのだ！',
+                '概念猫が召喚された...（姿は見えない）',
+                'ロード画面で猫が寝ています...（ロード終了）',
+                'この猫は仕様です',
+                '世界王「...制御不能だ」',
+                'リコ「こわい...でも可愛い...！」',
+                '猫は、世界のバグである。',
+                'UR猫「概念猫」を発見！（当たり判定のみ）'
+            ];
+            
+            const message = easterMessages[gameState.easterEggCount % easterMessages.length];
+            showModal('🌟 隠し要素発見！', message);
+            
+            if (gameState.easterEggCount === 7) {
+                document.body.style.filter = 'invert(1) hue-rotate(180deg)';
+                setTimeout(() => {
+                    document.body.style.filter = '';
+                }, 5000);
+            }
+            
+            createParticles('🌟');
+            addChaos(15);
+        }
+        
+        // ランダムイベント
+        function startRandomEvents() {
+            setInterval(() => {
+                if (Math.random() < 0.1) { // 10%の確率
+                    const randomMessages = [
+                        '猫が何かを企んでいる...',
+                        'どこからか鳴き声が聞こえる',
+                        '世界王が困惑している',
+                        '物理法則が揺らいでいる',
+                        '猫の目がキラリと光った',
+                        'バグが発生...いえ、仕様です'
+                    ];
+                    
+                    showMessage(randomMessages[Math.floor(Math.random() * randomMessages.length)]);
+                }
+                
+                // ランダムパーティクル
+                if (Math.random() < 0.05) {
+                    const randomEmojis = ['✨', '🌟', '💫', '🐾', '🐱', '💥'];
+                    createParticles(randomEmojis[Math.floor(Math.random() * randomEmojis.length)]);
+                }
+            }, 5000);
+        }
+        
+        // モーダル表示
+        function showModal(title, text) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalText').textContent = text;
+            document.getElementById('modal').style.display = 'block';
+        }
+        
+        // モーダル閉じる
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+        
+        // タッチイベント対応
+        document.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+        }, { passive: false });
+        
+        // ページロード時初期化
+        window.onload = init;
+        
+        // デバッグ用コンソールメッセージ
+        console.log('🐱 にゃんでもアリ王国へようこそ！');
+        console.log('猫は何も悪くない（確信）');
+        console.log('これはバグではありません、仕様です');
+    </script>
+</body>
+</html>
